@@ -412,8 +412,14 @@ async function handleGoogleToken(tokenResponse) {
       showErr('Ваш доступ заблокирован администратором.');
     } else if (data.pending) {
       showErr('Ваша заявка на рассмотрении у администратора. Мы уведомим вас, когда доступ откроют.');
+    } else if (data.error === 'not found') {
+      showErr('Этот Google-аккаунт не зарегистрирован. Проверьте, что этот адрес указан в колонке H на листе «Пользователи».');
+    } else if (data.error === 'invalid Google identity' || data.error === 'no access token') {
+      showErr('Google не подтвердил аккаунт. Закройте окно, нажмите «Войти через Google» и выберите аккаунт с адресом, указанным у ученика.');
+    } else if (data.error === 'Google identity verification unavailable') {
+      showErr('Сейчас не удалось проверить аккаунт через Google. Подождите немного и попробуйте снова.');
     } else {
-      showErr('Этот Google-аккаунт не зарегистрирован. Обратитесь к администратору.');
+      showErr('Не удалось выполнить вход: ' + (data.error || 'неизвестная ошибка'));
     }
   } catch(e) {
     showErr('Ошибка соединения. Попробуйте снова.');
