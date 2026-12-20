@@ -22,7 +22,7 @@
   *{margin:0;padding:0;box-sizing:border-box;}
   body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
 
-  header{background:#fff;border-bottom:1px solid var(--border);box-shadow:0 1px 8px rgba(0,0,0,.06);
+  header{background:var(--card);border-bottom:1px solid var(--border);box-shadow:0 1px 8px rgba(0,0,0,.06);
     padding:0 2rem;height:70px;position:sticky;top:0;z-index:100;
     display:flex;align-items:center;justify-content:space-between;}
   .logo{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--primary);}
@@ -35,8 +35,8 @@
     font-weight:700;cursor:pointer;transition:all .2s;border:none;}
   .btn-gold{background:var(--gold);color:#fff;box-shadow:0 2px 8px rgba(184,134,11,.3);}
   .btn-gold:hover{background:var(--gold-l);transform:translateY(-1px);}
-  .btn-ghost{background:#F3F4F6;color:var(--muted);border:1px solid var(--border);}
-  .btn-ghost:hover{background:#E5E7EB;color:var(--text);}
+  .btn-ghost{background:var(--bg);color:var(--muted);border:1px solid var(--border);}
+  .btn-ghost:hover{background:var(--border);color:var(--text);}
 
   .hero{text-align:center;padding:5rem 2rem 3rem;
     background:linear-gradient(160deg,#FFFBF0 0%,#F5F7FA 60%);
@@ -73,6 +73,11 @@
     font-size:3.2rem;background:linear-gradient(135deg,#FFF8E7,#FDEFC3);
     position:relative;overflow:hidden;}
   .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .thumb img{opacity:0;transition:opacity .25s ease;}
+  .thumb img.is-loaded{opacity:1;}
+  .thumb-skeleton{position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(100deg,#e9e9e5 25%,#f7f7f4 42%,#e9e9e5 60%);
+    background-size:220% 100%;animation:shimmer 1.4s ease-in-out infinite;}
   .thumb-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.3) 0%,rgba(0,0,0,.05) 60%);}
 
   /* Счётчик частей */
@@ -100,32 +105,34 @@
   .cb-play:disabled{opacity:.6;cursor:wait;}
   .cb-locked{background:#F9FAFB;border:1px solid var(--border);color:#6B7280;cursor:pointer;transition:all .2s;}
   .cb-locked:hover{background:#F3F4F6;border-color:var(--gold);color:var(--gold);}
-  .btn-spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(5,150,105,.3);
-    border-top-color:var(--green);animation:spin .7s linear infinite;flex-shrink:0;}
-  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading-sheen{display:inline-block;width:3.2rem;height:.65rem;border-radius:1rem;
+    background:linear-gradient(100deg,rgba(255,255,255,.25) 25%,rgba(255,255,255,.7) 45%,rgba(255,255,255,.25) 65%);
+    background-size:220% 100%;animation:shimmer 1.4s ease-in-out infinite;vertical-align:middle;}
+  @keyframes shimmer{to{background-position-x:-220%;}}
+  @media(prefers-reduced-motion:reduce){.thumb-skeleton,.loading-sheen{animation:none;}}
 
   /* МОДАЛКИ */
   .overlay{position:fixed;inset:0;background:rgba(17,24,39,.6);backdrop-filter:blur(4px);
     z-index:1000;display:none;align-items:center;justify-content:center;padding:1rem;}
   .overlay.show{display:flex;}
-  .modal{background:#fff;border:1px solid var(--border);border-radius:24px;padding:2.5rem;
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:2.5rem;
     max-width:430px;width:100%;text-align:center;position:relative;
     box-shadow:0 20px 60px rgba(0,0,0,.15);animation:pop .18s ease;}
   @keyframes pop{from{transform:scale(.93);opacity:0}to{transform:scale(1);opacity:1}}
-  .mclose{position:absolute;top:1rem;right:1rem;background:#F3F4F6;border:none;
+  .mclose{position:absolute;top:1rem;right:1rem;background:var(--bg);border:none;
     color:var(--muted);font-size:1rem;cursor:pointer;width:30px;height:30px;
     border-radius:50%;display:flex;align-items:center;justify-content:center;}
-  .mclose:hover{background:#E5E7EB;color:var(--text);}
+  .mclose:hover{background:var(--border);color:var(--text);}
   .micon{font-size:2.8rem;margin-bottom:1rem;}
   .modal h2{font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:.6rem;color:var(--primary);}
   .msub{color:var(--muted);font-size:.88rem;line-height:1.6;margin-bottom:1.4rem;}
   .field{margin-bottom:1rem;text-align:left;}
   .field label{display:block;font-size:.78rem;font-weight:700;color:var(--muted);
     margin-bottom:.4rem;letter-spacing:.5px;text-transform:uppercase;}
-  .field input{width:100%;background:#F9FAFB;border:1.5px solid var(--border);border-radius:10px;
+  .field input{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;
     padding:.75rem 1rem;font-family:'Nunito',sans-serif;font-size:.95rem;
     color:var(--text);outline:none;transition:border-color .2s;}
-  .field input:focus{border-color:var(--gold);background:#fff;}
+  .field input:focus{border-color:var(--gold);background:var(--card);}
   .field input::placeholder{color:#CBD5E1;}
   #loginErr{background:#FEF2F2;border:1.5px solid #FECACA;border-radius:8px;
     padding:.6rem .9rem;font-size:.84rem;color:var(--red);
@@ -137,14 +144,47 @@
   .sbtn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
 
   footer{border-top:1px solid var(--border);padding:2rem;text-align:center;
-    color:var(--muted);font-size:.85rem;background:#fff;}
+    color:var(--muted);font-size:.85rem;background:var(--card);}
 
+  .theme-toggle{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    background:var(--bg);border:1px solid var(--border);color:var(--text);cursor:pointer;font-size:1rem;}
+  .theme-toggle:hover{border-color:var(--gold);}
+  [data-theme="dark"]{--primary:#f4f1e8;--bg:#0d1117;--card:#151b23;--text:#e7eaf0;
+    --muted:#a6afbd;--border:#2a3442;--gold-bg:#302817;--green-bg:#10271f;
+    --sh:0 2px 18px rgba(0,0,0,.28);--sh-h:0 10px 34px rgba(0,0,0,.4);}
+  [data-theme="dark"] body{background:var(--bg);color:var(--text);}
+  [data-theme="dark"] .hero{background:linear-gradient(160deg,#171711 0%,#0d1117 65%);}
+  [data-theme="dark"] .b-lock{background:#202833;}
+  [data-theme="dark"] .cb-locked{background:#1b222c;color:var(--muted);}
+  [data-theme="dark"] .thumb-skeleton{background:linear-gradient(100deg,#202833 25%,#303b49 42%,#202833 60%);background-size:220% 100%;}
+  [data-theme="dark"] .thumb{background:linear-gradient(135deg,#282416,#1b1b19);}
+  [data-theme="dark"] .sbtn[style*="background:#fff"],
+  [data-theme="dark"] .field input{color:var(--text);}
+  [data-theme="dark"] .google-signin{background:var(--card)!important;color:var(--text)!important;border-color:var(--border)!important;}
   @media(max-width:600px){
     .hero{padding:3rem 1rem 2rem;}
     .lessons-section{padding:1.5rem 1rem 4rem;}
-    header{padding:0 1rem;}
+    header{padding:0 .85rem;gap:.45rem;}
+    .logo{font-size:clamp(.92rem,4vw,1.2rem);}
+    #userName{max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    #userInfo{gap:.4rem;}
+    header .btn{padding:.42rem .65rem;font-size:.78rem;}
+    .theme-toggle{width:34px;height:34px;flex-shrink:0;}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:1rem;}
+    .modal{padding:2rem 1.25rem;}
   }
 </style>
+<script>
+(() => {
+  try {
+    const savedTheme = localStorage.getItem('theme');
+    document.documentElement.dataset.theme = savedTheme ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  } catch (e) {
+    document.documentElement.dataset.theme = 'light';
+  }
+})();
+</script>
 </head>
 <body>
 
@@ -156,6 +196,7 @@
       <span id="userName"></span>
       <button class="btn btn-ghost" onclick="signOut()" style="font-size:.8rem;padding:.35rem .9rem;">Выйти</button>
     </div>
+    <button class="theme-toggle" id="themeToggle" type="button" onclick="toggleTheme()" aria-label="Включить тёмную тему">☾</button>
     <button id="loginBtn" class="btn btn-gold" onclick="openModal('loginModal')">🔑 Войти</button>
   </div>
 </header>
@@ -181,7 +222,7 @@
     <h2>Вход в аккаунт</h2>
     <p class="msub">Войдите через Google-аккаунт. Доступ к урокам выдаёт администратор.</p>
     <div id="loginErr"></div>
-    <button class="sbtn" id="googleSignInBtn" onclick="signInWithGoogle()" style="display:flex;align-items:center;justify-content:center;gap:.7rem;background:#fff;color:#3c4043;border:1.5px solid #dadce0;box-shadow:0 1px 4px rgba(0,0,0,.12);">
+    <button class="sbtn google-signin" id="googleSignInBtn" onclick="signInWithGoogle()" style="display:flex;align-items:center;justify-content:center;gap:.7rem;background:#fff;color:#3c4043;border:1.5px solid #dadce0;box-shadow:0 1px 4px rgba(0,0,0,.12);">
       <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v8.51h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.14z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="#FBBC05" d="M10.53 28.59c-.5-1.45-.79-3-.79-4.59s.29-3.14.79-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/></svg>
       Войти через Google
     </button>
@@ -256,18 +297,29 @@ let googleTokenClient = null;
 let googleAccessToken = null;   // только в памяти, нужен для отзыва при выходе
 let user = null;
 
-window.addEventListener('load', () => {
+function applyTheme() {
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  const toggle = document.getElementById('themeToggle');
+  if (!toggle) return;
+  toggle.textContent = isDark ? '☀' : '☾';
+  toggle.setAttribute('aria-label', isDark ? 'Включить светлую тему' : 'Включить тёмную тему');
+}
+
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('theme', next); } catch (e) {}
+  applyTheme();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  applyTheme();
   let saved = null;
   try { saved = JSON.parse(sessionStorage.getItem('u') || 'null'); } catch(e) { sessionStorage.removeItem('u'); }
   if (saved && saved.login) {
     if (!Array.isArray(saved.lessons)) saved.lessons = [];
     user = saved;
     refreshUI();
-  } else if (!sessionStorage.getItem('loginPromptShown')) {
-    // гость — показываем модалку логина один раз за сессию,
-    // а не при каждой загрузке/обновлении страницы
-    sessionStorage.setItem('loginPromptShown', '1');
-    setTimeout(() => openModal('loginModal'), 400);
   }
   renderLessons();
   syncLessonsMeta();
@@ -283,7 +335,10 @@ async function syncLessonsMeta() {
   try {
     const res  = await fetch(`${SCRIPT_URL}?action=getLessonsMeta`);
     const data = await res.json();
-    if (!data.ok || !data.lessons) return;
+    if (!data.ok || !Array.isArray(data.lessons)) {
+      console.warn('Lesson metadata response was invalid.');
+      return;
+    }
 
     let changed = false;
     data.lessons.forEach(({ lessonId, partsCount }) => {
@@ -292,7 +347,7 @@ async function syncLessonsMeta() {
     });
     if (changed) renderLessons();
   } catch (e) {
-    // тихо игнорируем — не критично для отображения страницы
+    console.warn('Could not refresh lesson metadata; using bundled values.', e);
   }
 }
 
@@ -327,25 +382,28 @@ async function handleGoogleToken(tokenResponse) {
   googleAccessToken = tokenResponse.access_token;
   const btn = document.getElementById('googleSignInBtn');
   btn.disabled = true;
-  btn.innerHTML = '<div class="btn-spinner" style="border-top-color:#B8860B;border-color:rgba(184,134,11,.3);"></div> Проверяем...';
+  btn.innerHTML = '<span class="loading-sheen" aria-hidden="true"></span> Проверяем...';
   hideErr();
 
   try {
-    // Получаем email пользователя от Google
-    const profileRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-      headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+    // The server verifies the token with Google before using its email.
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({
+        action: 'loginGoogle',
+        access_token: tokenResponse.access_token,
+      }),
     });
-    const profile = await profileRes.json();
-    const email = profile.email;
-    if (!email) { showErr('Google не вернул email. Попробуйте другой аккаунт.'); return; }
-    const name  = profile.name || email;
-
-    // Проверяем доступ в Apps Script по email
-    const res  = await fetch(`${SCRIPT_URL}?action=loginGoogle&email=${encodeURIComponent(email)}`);
     const data = await res.json();
 
     if (data.ok) {
-      user = { login: email, name: name, lessons: data.lessons || [], session: data.session || '' };
+      user = {
+        login: data.login,
+        name: data.userName || data.login,
+        lessons: data.lessons || [],
+        session: data.session || '',
+      };
       sessionStorage.setItem('u', JSON.stringify(user));
       closeModal('loginModal');
       refreshUI();
@@ -368,6 +426,14 @@ async function handleGoogleToken(tokenResponse) {
 function esc(t){ return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function showErr(m) { const e = document.getElementById('loginErr'); e.textContent = '⚠ ' + m; e.style.display = 'block'; }
 function hideErr()  { document.getElementById('loginErr').style.display = 'none'; }
+
+function postScriptAction(action, params) {
+  return fetch(SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    body: JSON.stringify(Object.assign({ action }, params)),
+  });
+}
 
 function signOut() {
   // Отзываем Google токен
@@ -411,8 +477,8 @@ function renderLessons(){
     const ok=user&&user.lessons.includes(l.id);
     const card=document.createElement('div');
     card.className='card';
-    const thumb=l.img
-      ?`<img src="${l.img}" alt="" loading="lazy" decoding="async"><div class="thumb-overlay"></div>`
+    const thumb = l.img
+        ?`<img src="${l.img}" alt="" loading="lazy" decoding="async"><span class="thumb-skeleton" aria-hidden="true"></span><div class="thumb-overlay"></div>`
       :l.emoji;
     let btn;
     if(!user) btn=`<button class="card-btn cb-login" onclick="openModal('loginModal')">▶ Смотреть урок</button>`;
@@ -429,15 +495,34 @@ function renderLessons(){
         ${btn}
       </div>`;
     grid.appendChild(card);
+    const image = card.querySelector('.thumb img');
+    if (image) {
+      const settleImage = () => {
+        image.classList.add('is-loaded');
+        const skeleton = card.querySelector('.thumb-skeleton');
+        if (skeleton) skeleton.remove();
+      };
+      image.addEventListener('load', settleImage, { once: true });
+      image.addEventListener('error', () => {
+        image.remove();
+        const skeleton = card.querySelector('.thumb-skeleton');
+        if (skeleton) skeleton.remove();
+      }, { once: true });
+      if (image.complete && image.naturalWidth) settleImage();
+    }
   });
 }
 
 async function goLesson(lessonId,btnEl){
   if(!user){openModal('loginModal');return;}
   btnEl.disabled=true;
-  btnEl.innerHTML=`<div class="btn-spinner"></div> Проверяем...`;
+  btnEl.innerHTML=`<span class="loading-sheen" aria-hidden="true"></span> Проверяем...`;
   try{
-    const res=await fetch(`${SCRIPT_URL}?action=checkLesson&login=${encodeURIComponent(user.login)}&lessonId=${lessonId}&session=${encodeURIComponent(user.session||'')}`);
+    const res=await postScriptAction('checkLesson',{
+      login:user.login,
+      lessonId,
+      session:user.session||''
+    });
     const data=await res.json();
     if(data.ok){
       const l=LESSONS.find(x=>x.id===lessonId);
