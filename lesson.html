@@ -13,7 +13,7 @@
 <style>
   :root{
     --gold:#B8860B; --gold-l:#DAA520; --gold-bg:#FFF8E7;
-    --primary:#1A1A2E; --bg:#F5F7FA; --text:#1A1A2E;
+    --primary:#1A1A2E; --bg:#F5F7FA; --card:#fff; --text:#1A1A2E;
     --muted:#6B7280; --border:#E5E7EB;
     --green:#059669; --green-bg:#ECFDF5;
     --sh:0 2px 16px rgba(0,0,0,.08);
@@ -23,16 +23,16 @@
   body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
 
   /* ШАПКА */
-  header{background:#fff;border-bottom:1px solid var(--border);
+  header{background:var(--card);border-bottom:1px solid var(--border);
     box-shadow:0 1px 8px rgba(0,0,0,.06);padding:0 2rem;height:65px;
     flex-shrink:0;display:flex;align-items:center;justify-content:space-between;}
   .logo{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--primary);text-decoration:none;}
   .logo span{color:var(--gold);}
-  .back-btn{display:flex;align-items:center;gap:.5rem;background:#F3F4F6;
+  .back-btn{display:flex;align-items:center;gap:.5rem;background:var(--bg);
     border:1px solid var(--border);color:var(--muted);border-radius:10px;
     padding:.45rem 1rem;font-family:'Nunito',sans-serif;font-size:.88rem;
     font-weight:700;text-decoration:none;transition:all .2s;}
-  .back-btn:hover{background:#E5E7EB;color:var(--text);}
+  .back-btn:hover{background:var(--border);color:var(--text);}
   .user-pill{display:none;align-items:center;gap:.5rem;background:var(--gold-bg);
     border:1.5px solid rgba(184,134,11,.25);border-radius:20px;
     padding:.3rem .9rem .3rem .4rem;font-size:.85rem;font-weight:600;}
@@ -55,7 +55,7 @@
 
   /* Карточка части */
   .part-card{
-    background:#fff;border:1.5px solid var(--border);
+    background:var(--card);border:1.5px solid var(--border);
     border-radius:16px;overflow:hidden;
     box-shadow:var(--sh);transition:border-color .2s,box-shadow .2s;
   }
@@ -76,8 +76,12 @@
     width:100%;height:100%;
     object-fit:cover;
     display:block;
-    transition:transform .4s ease;
+    opacity:0;transition:transform .4s ease,opacity .25s ease;
   }
+  .video-wrap .vw-bg.is-loaded{opacity:1;}
+  .vw-bg-skeleton{position:absolute;inset:0;pointer-events:none;z-index:1;
+    background:linear-gradient(100deg,#191a22 25%,#292a33 42%,#191a22 60%);
+    background-size:220% 100%;animation:video-shimmer 1.5s ease-in-out infinite;}
   .video-wrap:hover .vw-bg{
     transform:scale(1.04);
   }
@@ -206,14 +210,24 @@
   }
   #vmFallback a:hover{background:var(--gold-l);}
 
-  /* Спиннер загрузки внутри модалки */
+  /* Skeleton stays at the video's 16:9 shape rather than covering the whole screen. */
   #vmLoading{
     position:absolute;inset:0;
     display:flex;align-items:center;justify-content:center;
-    background:#000;z-index:5;
+    padding:1rem;background:rgba(0,0,0,.97);z-index:5;
     transition:opacity .3s;
   }
   #vmLoading.hide{opacity:0;pointer-events:none;}
+  .vm-loading-skeleton{position:relative;width:min(100%,calc((100dvh - 90px)*1.7778));
+    max-height:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;
+    background:linear-gradient(100deg,#171923 25%,#282d38 42%,#171923 60%);
+    background-size:220% 100%;animation:video-shimmer 1.5s ease-in-out infinite;}
+  .vm-loading-skeleton::after{content:'';position:absolute;inset:0;
+    background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.1) 45%,transparent 65%);
+    transform:translateX(-100%);animation:video-sheen 1.8s ease-in-out infinite;}
+  @keyframes video-shimmer{to{background-position-x:-220%;}}
+  @keyframes video-sheen{to{transform:translateX(100%);}}
+  @media(prefers-reduced-motion:reduce){.vw-bg-skeleton,.vm-loading-skeleton,.vm-loading-skeleton::after{animation:none;}}
 
   .big-play-btn{
     width:72px;height:72px;border-radius:50%;border:none;
@@ -227,13 +241,9 @@
   .big-play-btn svg{width:30px;height:30px;margin-left:4px;}
 
   /* Спиннер */
-  .btn-spinner{width:28px;height:28px;border-radius:50%;
-    border:3px solid rgba(255,255,255,.3);border-top-color:#fff;
-    animation:spin .7s linear infinite;}
-  @keyframes spin{to{transform:rotate(360deg);}}
-  .big-spinner{width:44px;height:44px;border-radius:50%;
-    border:3px solid rgba(184,134,11,.25);border-top-color:var(--gold);
-    animation:spin .8s linear infinite;}
+  .loading-sheen{display:inline-block;width:3.2rem;height:.65rem;border-radius:1rem;
+    background:linear-gradient(100deg,rgba(255,255,255,.25) 25%,rgba(255,255,255,.7) 45%,rgba(255,255,255,.25) 65%);
+    background-size:220% 100%;animation:video-shimmer 1.4s ease-in-out infinite;vertical-align:middle;}
 
   /* Ошибка поверх видео */
   .video-error{
@@ -250,11 +260,48 @@
     font-size:.85rem;cursor:pointer;margin-top:.3rem;}
 
   /* Описание урока */
-  .desc-block{background:#fff;border:1px solid var(--border);border-radius:16px;
+  .desc-block{background:var(--card);border:1px solid var(--border);border-radius:16px;
     padding:1.5rem 2rem;box-shadow:var(--sh);margin-top:1.5rem;}
   .desc-block h4{font-family:'Playfair Display',serif;font-size:1.05rem;
     font-weight:700;color:var(--gold);margin-bottom:.8rem;}
   .desc-block p{color:var(--muted);line-height:1.7;font-size:.95rem;}
+
+  .comments-section{margin-top:1.5rem;background:var(--card);border:1px solid var(--border);
+    border-radius:16px;padding:1.5rem;box-shadow:var(--sh);}
+  .comments-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.2rem;}
+  .comments-heading h2{font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--primary);}
+  .comments-heading p{color:var(--muted);font-size:.82rem;}
+  .comment-form{display:grid;grid-template-columns:auto 1fr;gap:.8rem;align-items:start;
+    padding-bottom:1.2rem;border-bottom:1px solid var(--border);}
+  .comment-avatar,.comment-skeleton-avatar{width:38px;height:38px;border-radius:50%;
+    display:grid;place-items:center;flex-shrink:0;background:var(--gold-bg);color:var(--gold);font-weight:800;}
+  .comment-input{min-width:0;}
+  .comment-input textarea{width:100%;min-height:84px;resize:vertical;border:1px solid var(--border);
+    border-radius:12px;padding:.8rem;background:var(--bg);color:var(--text);font:inherit;line-height:1.5;}
+  .comment-input textarea:focus{outline:2px solid rgba(184,134,11,.4);border-color:var(--gold);}
+  .comment-actions{display:flex;justify-content:space-between;align-items:center;gap:.75rem;margin-top:.55rem;}
+  .comment-hint{font-size:.78rem;color:var(--muted);}
+  .comment-submit{border:0;border-radius:10px;padding:.65rem 1rem;background:var(--gold);
+    color:#fff;font:700 .88rem 'Nunito',sans-serif;cursor:pointer;}
+  .comment-submit:disabled{opacity:.55;cursor:wait;}
+  .comment-status{min-height:1.3rem;margin-top:.5rem;color:var(--muted);font-size:.82rem;}
+  .comments-list{display:grid;gap:1rem;padding-top:1.1rem;}
+  .comment-entry{display:grid;grid-template-columns:auto 1fr;gap:.75rem;align-items:start;}
+  .comment-content{min-width:0;}
+  .comment-meta{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;margin-bottom:.3rem;}
+  .comment-name{font-weight:800;font-size:.88rem;color:var(--primary);}
+  .comment-date{font-size:.74rem;color:var(--muted);}
+  .comment-text{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text);font-size:.9rem;line-height:1.55;}
+  .comment-empty{color:var(--muted);font-size:.88rem;padding:.4rem 0;}
+  .comment-skeleton{display:grid;grid-template-columns:auto 1fr;gap:.75rem;}
+  .comment-skeleton-avatar,.comment-skeleton-line{background:linear-gradient(100deg,#e9e9e5 25%,#f7f7f4 42%,#e9e9e5 60%);
+    background-size:220% 100%;animation:video-shimmer 1.4s ease-in-out infinite;}
+  .comment-skeleton-lines{display:grid;gap:.55rem;padding-top:.2rem;}
+  .comment-skeleton-line{height:.7rem;border-radius:1rem;}
+  .comment-skeleton-line.short{width:45%;}
+  [data-theme="dark"] .comment-skeleton-avatar,[data-theme="dark"] .comment-skeleton-line{
+    background:linear-gradient(100deg,#202833 25%,#303b49 42%,#202833 60%);background-size:220% 100%;}
+  @media(prefers-reduced-motion:reduce){.comment-skeleton-avatar,.comment-skeleton-line{animation:none;}}
 
   /* БЛОКИРОВКА */
   #blockedScreen{display:none;flex:1;align-items:center;justify-content:center;
@@ -273,13 +320,55 @@
 
   footer{border-top:1px solid var(--border);padding:1.5rem 2rem;
     text-align:center;color:var(--muted);font-size:.82rem;
-    flex-shrink:0;background:#fff;}
+    flex-shrink:0;background:var(--card);}
 
+  .theme-toggle{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    background:var(--bg);border:1px solid var(--border);color:var(--text);cursor:pointer;font-size:1rem;}
+  .theme-toggle:hover{border-color:var(--gold);}
+  [data-theme="dark"]{--primary:#f4f1e8;--bg:#0d1117;--card:#151b23;--text:#e7eaf0;
+    --muted:#a6afbd;--border:#2a3442;--gold-bg:#302817;--green-bg:#10271f;
+    --sh:0 2px 18px rgba(0,0,0,.28);--sh-h:0 10px 34px rgba(0,0,0,.4);}
+  [data-theme="dark"] body{background:var(--bg);color:var(--text);}
+  [data-theme="dark"] .video-wrap .vw-bg-skeleton{background:linear-gradient(100deg,#191a22 25%,#292a33 42%,#191a22 60%);background-size:220% 100%;}
+  [data-theme="dark"] .part-card{background:var(--card);}
   @media(max-width:600px){
-    header{padding:0 1rem;}
-    main{padding:1.2rem 1rem 3rem;}
+    header{padding:0 .75rem;gap:.4rem;}
+    .logo{font-size:clamp(.9rem,4vw,1.15rem);}
+    header>div{gap:.45rem!important;}
+    #userName{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .user-pill{padding:.25rem .55rem .25rem .3rem;font-size:.75rem;}
+    .back-btn{padding:.42rem .65rem;font-size:.78rem;white-space:nowrap;}
+    .theme-toggle{width:34px;height:34px;flex-shrink:0;}
+    main{padding:1.2rem .85rem 3rem;}
+    .parts-list{gap:1rem;}
+    .desc-block{padding:1.15rem 1rem;}
+    .comments-section{padding:1.1rem .85rem;}
+    .comments-heading{display:block;}
+    .comments-heading p{margin-top:.25rem;}
+    .comment-actions{align-items:flex-end;}
+  }
+  @media(max-width:360px){
+    header{padding:0 .5rem;}
+    header>div{gap:.3rem!important;}
+    .logo{font-size:.76rem;white-space:nowrap;}
+    .user-pill{gap:.3rem;padding:.18rem;}
+    .user-pill #userName{display:none;}
+    .avatar-sm{width:24px;height:24px;}
+    .theme-toggle{width:30px;height:30px;}
+    .back-btn{padding:.35rem .45rem;font-size:.72rem;}
   }
 </style>
+<script>
+(() => {
+  try {
+    const savedTheme = localStorage.getItem('theme');
+    document.documentElement.dataset.theme = savedTheme ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  } catch (e) {
+    document.documentElement.dataset.theme = 'light';
+  }
+})();
+</script>
 </head>
 <body>
 
@@ -290,6 +379,7 @@
       <div class="avatar-sm" id="userInitial"></div>
       <span id="userName"></span>
     </div>
+    <button class="theme-toggle" id="themeToggle" type="button" onclick="toggleTheme()" aria-label="Включить тёмную тему">☾</button>
     <a href="index.html" class="back-btn">← Назад</a>
   </div>
 </header>
@@ -308,6 +398,29 @@
     <h4>📖 Об этом уроке</h4>
     <p id="lessonDesc"></p>
   </div>
+
+  <section class="comments-section" aria-labelledby="commentsTitle">
+    <div class="comments-heading">
+      <h2 id="commentsTitle">Обсуждение урока</h2>
+      <p>Комментарии видны всем ученикам с доступом к уроку.</p>
+    </div>
+    <form class="comment-form" id="commentForm" onsubmit="submitComment(event)">
+      <div class="comment-avatar" id="commentAvatar" aria-hidden="true">У</div>
+      <div class="comment-input">
+        <textarea id="commentText" maxlength="1000" required aria-label="Ваш комментарий"
+          placeholder="Поделитесь мыслью или задайте вопрос..."></textarea>
+        <div class="comment-actions">
+          <span class="comment-hint">До 1000 символов</span>
+          <button class="comment-submit" id="commentSubmit" type="submit">Отправить</button>
+        </div>
+        <div class="comment-status" id="commentStatus" role="status" aria-live="polite"></div>
+      </div>
+    </form>
+    <div class="comments-list" id="commentsList" aria-live="polite">
+      <div class="comment-skeleton" aria-hidden="true"><span class="comment-skeleton-avatar"></span><span class="comment-skeleton-lines"><i class="comment-skeleton-line short"></i><i class="comment-skeleton-line"></i></span></div>
+      <div class="comment-skeleton" aria-hidden="true"><span class="comment-skeleton-avatar"></span><span class="comment-skeleton-lines"><i class="comment-skeleton-line short"></i><i class="comment-skeleton-line"></i></span></div>
+    </div>
+  </section>
 
 </main>
 
@@ -329,9 +442,9 @@
     <button class="vm-close-btn" onclick="closeVideoModal()">✕</button>
   </div>
   <div class="vm-frame-wrap">
-    <!-- Спиннер пока грузится -->
+    <!-- Skeleton placeholder while Drive initializes the player -->
     <div id="vmLoading">
-      <div class="big-spinner"></div>
+      <div class="vm-loading-skeleton" role="status" aria-label="Загружаем видео"></div>
     </div>
 
     <!-- Водяной знак: email зрителя + время. Не блокирует клики по плееру,
@@ -346,7 +459,7 @@
       allowfullscreen
       webkitallowfullscreen
       mozallowfullscreen
-      allow="autoplay; encrypted-media; fullscreen; picture-in-picture; web-share"
+      allow="autoplay; encrypted-media; picture-in-picture"
       referrerpolicy="no-referrer"
       scrolling="no"
       frameborder="0"
@@ -385,7 +498,8 @@ document.addEventListener('contextmenu', (e) => {
 // ═══════════════════════════════════════════════════════
 // ЗАГРУЗКА — проверяем токен
 // ═══════════════════════════════════════════════════════
-window.addEventListener('load', () => {
+window.addEventListener('DOMContentLoaded', () => {
+  applyTheme();
   const raw = sessionStorage.getItem('lesson_token');
   if (!raw) { showBlocked(); return; }
 
@@ -406,6 +520,171 @@ window.addEventListener('load', () => {
   showLesson();
 });
 
+function applyTheme() {
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  const toggle = document.getElementById('themeToggle');
+  if (!toggle) return;
+  toggle.textContent = isDark ? '☀' : '☾';
+  toggle.setAttribute('aria-label', isDark ? 'Включить светлую тему' : 'Включить тёмную тему');
+}
+
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('theme', next); } catch (e) {}
+  applyTheme();
+}
+
+function postScriptAction(action, params) {
+  return fetch(SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    body: JSON.stringify(Object.assign({ action }, params)),
+  });
+}
+
+function renderCommentSkeletons() {
+  const list = document.getElementById('commentsList');
+  list.innerHTML = '';
+  for (let i = 0; i < 2; i++) {
+    const item = document.createElement('div');
+    item.className = 'comment-skeleton';
+    item.setAttribute('aria-hidden', 'true');
+    item.innerHTML = '<span class="comment-skeleton-avatar"></span><span class="comment-skeleton-lines"><i class="comment-skeleton-line short"></i><i class="comment-skeleton-line"></i></span>';
+    list.appendChild(item);
+  }
+}
+
+function renderComments(comments) {
+  const list = document.getElementById('commentsList');
+  list.innerHTML = '';
+  if (!comments.length) {
+    const empty = document.createElement('p');
+    empty.className = 'comment-empty';
+    empty.textContent = 'Пока нет комментариев. Будьте первым.';
+    list.appendChild(empty);
+    return;
+  }
+
+  comments.forEach(comment => {
+    const entry = document.createElement('article');
+    entry.className = 'comment-entry';
+    const avatar = document.createElement('span');
+    avatar.className = 'comment-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = (comment.name || comment.login || 'У').charAt(0).toUpperCase();
+
+    const content = document.createElement('div');
+    content.className = 'comment-content';
+    const meta = document.createElement('div');
+    meta.className = 'comment-meta';
+    const name = document.createElement('span');
+    name.className = 'comment-name';
+    name.textContent = comment.name || comment.login || 'Ученик';
+    const date = document.createElement('time');
+    date.className = 'comment-date';
+    const parsedDate = new Date(comment.createdAt);
+    if (!Number.isNaN(parsedDate.getTime())) {
+      date.dateTime = parsedDate.toISOString();
+      date.textContent = parsedDate.toLocaleString('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+    const text = document.createElement('p');
+    text.className = 'comment-text';
+    text.textContent = comment.text || '';
+
+    meta.append(name, date);
+    content.append(meta, text);
+    entry.append(avatar, content);
+    list.appendChild(entry);
+  });
+}
+
+async function loadComments(showSkeleton = true) {
+  const status = document.getElementById('commentStatus');
+  if (showSkeleton) renderCommentSkeletons();
+  try {
+    const response = await postScriptAction('getComments', {
+      login: token.userLogin,
+      session: token.session || '',
+      lessonId: token.lessonId,
+    });
+    const data = await response.json();
+    if (data.sessionExpired) {
+      sessionStorage.removeItem('lesson_token');
+      sessionStorage.removeItem('u');
+      window.location.href = 'index.html';
+      return false;
+    }
+    if (!data.ok || !Array.isArray(data.comments)) throw new Error('comments request failed');
+    renderComments(data.comments);
+    return true;
+  } catch (error) {
+    console.warn('Could not load lesson comments.', error);
+    if (showSkeleton) status.textContent = 'Не удалось загрузить обсуждение. Обновите страницу, чтобы повторить.';
+    if (showSkeleton) {
+      const list = document.getElementById('commentsList');
+      list.innerHTML = '';
+      const message = document.createElement('p');
+      message.className = 'comment-empty';
+      message.textContent = 'Обсуждение временно недоступно.';
+      list.appendChild(message);
+    }
+    return false;
+  }
+}
+
+async function submitComment(event) {
+  event.preventDefault();
+  const input = document.getElementById('commentText');
+  const button = document.getElementById('commentSubmit');
+  const status = document.getElementById('commentStatus');
+  const text = input.value.trim();
+  if (!text) return;
+
+  button.disabled = true;
+  button.innerHTML = '<span class="loading-sheen" aria-hidden="true"></span>';
+  status.textContent = 'Публикуем комментарий...';
+  try {
+    const response = await postScriptAction('addComment', {
+      login: token.userLogin,
+      session: token.session || '',
+      lessonId: token.lessonId,
+      text,
+    });
+    const data = await response.json();
+    if (data.sessionExpired) {
+      sessionStorage.removeItem('lesson_token');
+      sessionStorage.removeItem('u');
+      window.location.href = 'index.html';
+      return;
+    }
+    if (!data.ok) {
+      if (data.error === 'comment rate limit reached') {
+        throw new Error('Можно отправить не более пяти комментариев в минуту.');
+      }
+      throw new Error('Не удалось отправить комментарий. Попробуйте ещё раз.');
+    }
+
+    input.value = '';
+    const refreshed = await loadComments(false);
+    status.textContent = refreshed
+      ? 'Комментарий опубликован.'
+      : 'Комментарий опубликован; список обновится после перезагрузки.';
+  } catch (error) {
+    status.textContent = error.message || 'Ошибка соединения. Попробуйте ещё раз.';
+    console.warn('Could not publish lesson comment.', error);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Отправить';
+  }
+}
+
 // ═══════════════════════════════════════════════════════
 // ПОКАЗЫВАЕМ СТРАНИЦУ
 // ═══════════════════════════════════════════════════════
@@ -421,8 +700,11 @@ function showLesson() {
   const descText = (token.desc || '').trim();
   document.getElementById('lessonDesc').textContent  = descText;
   document.getElementById('descBlock').style.display = descText ? 'block' : 'none';
+  document.getElementById('commentAvatar').textContent =
+    (token.userName || token.userLogin || 'У').charAt(0).toUpperCase();
 
   buildPartsList();
+  loadComments();
 
   document.getElementById('lessonPage').style.display = 'block';
 }
@@ -441,7 +723,9 @@ function buildPartsList() {
     card.className = 'part-card';
     card.id = `card-${i}`;
 
-    const bgHtml = coverImg ? '<img class="vw-bg" alt="" loading="lazy" draggable="false">' : '';
+    const bgHtml = coverImg
+      ? '<img class="vw-bg" alt="" loading="lazy" decoding="async" draggable="false"><span class="vw-bg-skeleton" aria-hidden="true"></span>'
+      : '';
 
     card.innerHTML = `
       <div class="video-wrap" id="vwrap-${i}" role="button" tabindex="0"
@@ -472,7 +756,20 @@ function buildPartsList() {
       </div>`;
 
     const bg = card.querySelector('.vw-bg');
-    if (bg) bg.src = coverImg;
+    if (bg) {
+      const settleCover = () => {
+        bg.classList.add('is-loaded');
+        const skeleton = card.querySelector('.vw-bg-skeleton');
+        if (skeleton) skeleton.remove();
+      };
+      bg.addEventListener('load', settleCover, { once: true });
+      bg.addEventListener('error', () => {
+        const skeleton = card.querySelector('.vw-bg-skeleton');
+        if (skeleton) skeleton.remove();
+      }, { once: true });
+      bg.src = coverImg;
+      if (bg.complete && bg.naturalWidth) settleCover();
+    }
     list.appendChild(card);
   }
 }
@@ -494,17 +791,16 @@ async function startPart(partNum) {
   }
 
   // Показываем спиннер
-  if (btn) { btn.disabled = true; btn.innerHTML = '<div class="btn-spinner"></div>'; }
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="loading-sheen" aria-hidden="true"></span>'; }
   if (errEl) errEl.classList.remove('show');
 
   try {
-    const res  = await fetch(
-      `${SCRIPT_URL}?action=getPart` +
-      `&login=${encodeURIComponent(token.userLogin)}` +
-      `&session=${encodeURIComponent(token.session || '')}` +
-      `&lessonId=${token.lessonId}` +
-      `&part=${partNum}`
-    );
+    const res = await postScriptAction('getPart', {
+      login: token.userLogin,
+      session: token.session || '',
+      lessonId: token.lessonId,
+      part: partNum,
+    });
     const data = await res.json();
 
     if (data.sessionExpired) {
@@ -550,6 +846,7 @@ async function startPart(partNum) {
 let currentModalPart = null;
 let savedScrollY = 0;
 let fsTimer = null;
+let videoLoadTimer = null;
 let historyPushed = false;
 
 function openVideoModal(partNum, videoId) {
@@ -566,6 +863,7 @@ function openVideoModal(partNum, videoId) {
   // Сбрасываем состояние
   loading.classList.remove('hide');
   fallback.classList.remove('show');
+  clearTimeout(videoLoadTimer);
   iframe.style.display = 'block';
   iframe.src = 'about:blank';
 
@@ -604,9 +902,22 @@ function openVideoModal(partNum, videoId) {
 
   // Desktop и Android — обычный iframe с autoplay
   iframe.src = `https://drive.google.com/file/d/${videoId}/preview?autoplay=1`;
-  iframe.onload = () => { loading.classList.add('hide'); };
-  iframe.onerror = () => { loading.classList.add('hide'); };
-  setTimeout(() => loading.classList.add('hide'), 3000);
+  iframe.onload = () => {
+    clearTimeout(videoLoadTimer);
+    loading.classList.add('hide');
+  };
+  iframe.onerror = () => {
+    clearTimeout(videoLoadTimer);
+    fallbackLink.href = `https://drive.google.com/file/d/${videoId}/view`;
+    fallback.classList.add('show');
+    loading.classList.add('hide');
+  };
+  videoLoadTimer = setTimeout(() => {
+    if (loading.classList.contains('hide')) return;
+    fallbackLink.href = `https://drive.google.com/file/d/${videoId}/view`;
+    fallback.classList.add('show');
+    loading.classList.add('hide');
+  }, 20000);
 
   // Пробуем fullscreen (стабильно работает только на десктопе/Android;
   // на iOS Safari API fullscreen для произвольного div ненадёжен —
@@ -646,6 +957,7 @@ function closeVideoModal(fromPopstate) {
   const iframe = document.getElementById('vmIframe');
 
   // Останавливаем видео
+  clearTimeout(videoLoadTimer);
   clearTimeout(fsTimer);
   try {
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
@@ -740,11 +1052,10 @@ function startHeartbeat() {
   stopHeartbeat();
   const ping = async () => {
     try {
-      const res  = await fetch(
-        `${SCRIPT_URL}?action=heartbeat` +
-        `&login=${encodeURIComponent(token.userLogin)}` +
-        `&session=${encodeURIComponent(token.session || '')}`
-      );
+      const res = await postScriptAction('heartbeat', {
+        login: token.userLogin,
+        session: token.session || '',
+      });
       const data = await res.json();
       if (data.sessionExpired) {
         closeVideoModal();
