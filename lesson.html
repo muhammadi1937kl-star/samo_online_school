@@ -401,14 +401,14 @@
 
   <section class="comments-section" aria-labelledby="commentsTitle">
     <div class="comments-heading">
-      <h2 id="commentsTitle">Обсуждение урока</h2>
-      <p>Комментарии видны всем ученикам с доступом к уроку.</p>
+      <h2 id="commentsTitle">Ваши сообщения по уроку</h2>
+      <p>Сообщения видны только вам и администрации.</p>
     </div>
     <form class="comment-form" id="commentForm" onsubmit="submitComment(event)">
       <div class="comment-avatar" id="commentAvatar" aria-hidden="true">У</div>
       <div class="comment-input">
         <textarea id="commentText" maxlength="1000" required aria-label="Ваш комментарий"
-          placeholder="Поделитесь мыслью или задайте вопрос..."></textarea>
+          placeholder="Напишите вопрос или сообщение администрации..."></textarea>
         <div class="comment-actions">
           <span class="comment-hint">До 1000 символов</span>
           <button class="comment-submit" id="commentSubmit" type="submit">Отправить</button>
@@ -561,7 +561,7 @@ function renderComments(comments) {
   if (!comments.length) {
     const empty = document.createElement('p');
     empty.className = 'comment-empty';
-    empty.textContent = 'Пока нет комментариев. Будьте первым.';
+    empty.textContent = 'Вы ещё не отправляли сообщения по этому уроку.';
     list.appendChild(empty);
     return;
   }
@@ -649,7 +649,7 @@ async function submitComment(event) {
 
   button.disabled = true;
   button.innerHTML = '<span class="loading-sheen" aria-hidden="true"></span>';
-  status.textContent = 'Публикуем комментарий...';
+  status.textContent = 'Отправляем сообщение администрации...';
   try {
     const response = await postScriptAction('addComment', {
       login: token.userLogin,
@@ -674,8 +674,8 @@ async function submitComment(event) {
     input.value = '';
     const refreshed = await loadComments(false);
     status.textContent = refreshed
-      ? 'Комментарий опубликован.'
-      : 'Комментарий опубликован; список обновится после перезагрузки.';
+      ? 'Сообщение отправлено. Его видите только вы и администрация.'
+      : 'Сообщение отправлено; список обновится после перезагрузки.';
   } catch (error) {
     status.textContent = error.message || 'Ошибка соединения. Попробуйте ещё раз.';
     console.warn('Could not publish lesson comment.', error);
