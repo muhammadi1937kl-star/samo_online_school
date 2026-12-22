@@ -41,9 +41,23 @@
   .hero{text-align:center;padding:5rem 2rem 3rem;
     background:linear-gradient(160deg,#FFFBF0 0%,#F5F7FA 60%);
     border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+  .hero-slideshow{position:absolute;inset:0;z-index:0;overflow:hidden;}
+  .hero-frame{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    align-items:center;gap:clamp(12px,2.2vw,30px);padding:1rem clamp(20px,5vw,76px);
+    opacity:0;transform:scale(.985);transition:opacity .9s ease,transform .9s ease;}
+  .hero-frame.is-active{opacity:1;transform:scale(1);}
+  .hero-tile{height:clamp(190px,23vw,310px);min-width:0;border:1px solid rgba(255,255,255,.28);
+    border-radius:22px;background-position:center;background-size:cover;
+    box-shadow:0 20px 55px rgba(0,0,0,.24);transition:transform 1s cubic-bezier(.2,.7,.2,1);}
+  .hero-tile:nth-child(1){transform:translateY(10px) rotate(-3deg) scale(.91);}
+  .hero-tile:nth-child(2){transform:translateY(-8px) scale(1.02);}
+  .hero-tile:nth-child(3){transform:translateY(12px) rotate(3deg) scale(.91);}
+  .hero::after{content:'';position:absolute;inset:0;z-index:1;
+    background:linear-gradient(110deg,rgba(245,247,250,.84),rgba(245,247,250,.72));pointer-events:none;}
   .hero::before{content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);
     width:600px;height:600px;border-radius:50%;
-    background:radial-gradient(circle,rgba(218,165,32,.12) 0%,transparent 70%);pointer-events:none;}
+    background:radial-gradient(circle,rgba(218,165,32,.12) 0%,transparent 70%);pointer-events:none;z-index:1;}
+  .hero > .hero-badge,.hero > h1,.hero > #statusBar{position:relative;z-index:2;}
   .hero-badge{display:inline-block;background:var(--gold-bg);border:1.5px solid rgba(184,134,11,.3);
     color:var(--gold);font-size:.78rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;
     padding:.4rem 1rem;border-radius:20px;margin-bottom:1.5rem;}
@@ -154,6 +168,7 @@
     --sh:0 2px 18px rgba(0,0,0,.28);--sh-h:0 10px 34px rgba(0,0,0,.4);}
   [data-theme="dark"] body{background:var(--bg);color:var(--text);}
   [data-theme="dark"] .hero{background:linear-gradient(160deg,#171711 0%,#0d1117 65%);}
+  [data-theme="dark"] .hero::after{background:linear-gradient(110deg,rgba(13,17,23,.76),rgba(13,17,23,.62));}
   [data-theme="dark"] .b-lock{background:#202833;}
   [data-theme="dark"] .cb-locked{background:#1b222c;color:var(--muted);}
   [data-theme="dark"] .thumb-skeleton{background:linear-gradient(100deg,#202833 25%,#303b49 42%,#202833 60%);background-size:220% 100%;}
@@ -161,6 +176,10 @@
   [data-theme="dark"] .sbtn[style*="background:#fff"],
   [data-theme="dark"] .field input{color:var(--text);}
   [data-theme="dark"] .google-signin{background:var(--card)!important;color:var(--text)!important;border-color:var(--border)!important;}
+  @media(max-width:900px){
+    .hero-frame{gap:12px;padding:1rem 20px;}
+    .hero-tile{height:clamp(165px,27vw,235px);border-radius:16px;}
+  }
   @media(max-width:600px){
     .hero{padding:3rem 1rem 2rem;}
     .lessons-section{padding:1.5rem 1rem 4rem;}
@@ -172,6 +191,16 @@
     .theme-toggle{width:34px;height:34px;flex-shrink:0;}
     .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:1rem;}
     .modal{padding:2rem 1.25rem;}
+  }
+  @media(max-width:650px){
+    .hero-frame{display:block;padding:0;transform:none;}
+    .hero-tile{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;
+      box-shadow:none;transform:none!important;}
+    .hero-tile:not(:first-child){display:none;}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .hero-frame,.hero-tile{transition:none;}
+    .hero-frame{transform:none;}
   }
 </style>
 <script>
@@ -202,6 +231,14 @@
 </header>
 
 <div class="hero">
+  <div class="hero-slideshow" aria-hidden="true">
+    <div class="hero-frame" id="heroFrameA">
+      <div class="hero-tile"></div><div class="hero-tile"></div><div class="hero-tile"></div>
+    </div>
+    <div class="hero-frame" id="heroFrameB">
+      <div class="hero-tile"></div><div class="hero-tile"></div><div class="hero-tile"></div>
+    </div>
+  </div>
   <div class="hero-badge" style="display: none;" >🎓 Образовательная платформа</div>
   <h1>Онлайн Школа <em>Саидмурода</em><br>Давлатова</h1>
   <div id="statusBar"><div class="dot"></div><span id="statusText"></span></div>
@@ -323,7 +360,78 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   renderLessons();
   syncLessonsMeta();
+  startHeroSlideshow();
 });
+
+function startHeroSlideshow() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const frames = [
+    document.getElementById('heroFrameA'),
+    document.getElementById('heroFrameB'),
+  ];
+  const covers = LESSONS.filter(lesson => typeof lesson.img === 'string' && lesson.img.trim())
+    .map(lesson => lesson.img.trim());
+  if (!frames.every(Boolean) || covers.length < 2) return;
+
+  const loadedCovers = new Map();
+  function loadCover(index) {
+    const url = covers[(index + covers.length) % covers.length];
+    if (!loadedCovers.has(url)) {
+      loadedCovers.set(url, new Promise((resolve, reject) => {
+        const image = new Image();
+        image.decoding = 'async';
+        image.fetchPriority = 'low';
+        image.onload = () => resolve(image.currentSrc || image.src);
+        image.onerror = reject;
+        image.src = url;
+      }));
+    }
+    return loadedCovers.get(url).then(src => ({ index: (index + covers.length) % covers.length, src }));
+  }
+
+  async function findCoverSet(startIndex, count) {
+    const selected = [];
+    for (let offset = 0; offset < covers.length && selected.length < count; offset++) {
+      try {
+        const cover = await loadCover(startIndex + offset);
+        if (selected.every(item => item.index !== cover.index)) selected.push(cover);
+      } catch (error) {
+        console.warn('Could not load a hero slideshow cover.', error);
+      }
+    }
+    return selected.length === count ? selected : null;
+  }
+
+  function rotateFrom(coverSet, activeFrame) {
+    const visibleCount = window.matchMedia('(max-width: 650px)').matches ? 1 : 3;
+    const nextCoverSet = findCoverSet(coverSet[coverSet.length - 1].index + 1, visibleCount);
+    window.setTimeout(async () => {
+      const nextSet = await nextCoverSet;
+      if (!nextSet) return;
+
+      const nextFrame = 1 - activeFrame;
+      const tiles = frames[nextFrame].querySelectorAll('.hero-tile');
+      nextSet.forEach((cover, index) => {
+        tiles[index].style.backgroundImage = `url(${JSON.stringify(cover.src)})`;
+      });
+      frames[nextFrame].classList.add('is-active');
+      frames[activeFrame].classList.remove('is-active');
+      rotateFrom(nextSet, nextFrame);
+    }, 3500);
+  }
+
+  const visibleCount = window.matchMedia('(max-width: 650px)').matches ? 1 : 3;
+  findCoverSet(0, visibleCount).then(firstSet => {
+    if (!firstSet) return;
+    const tiles = frames[0].querySelectorAll('.hero-tile');
+    firstSet.forEach((cover, index) => {
+      tiles[index].style.backgroundImage = `url(${JSON.stringify(cover.src)})`;
+    });
+    frames[0].classList.add('is-active');
+    rotateFrom(firstSet, 0);
+  });
+}
 
 // ═══════════════════════════════════════════
 // СИНХРОНИЗАЦИЯ КОЛ-ВА ЧАСТЕЙ С ТАБЛИЦЕЙ "ВИДЕО"
